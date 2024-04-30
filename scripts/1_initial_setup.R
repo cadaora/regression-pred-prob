@@ -43,7 +43,9 @@ bnb_train <- bnb_train |>
            "a few days or more"
          )), 
          #convert remaining character vars to factors        
-         across(where(is.character), as.factor)) %>%
+         across(where(is.character), as.factor),
+         #convert remaining character vars to factors        
+         across(where(is.logical), as.factor)) %>%
   #remove bathrooms_text
   select(-bathrooms_text)
 
@@ -64,7 +66,9 @@ bnb_test <- bnb_test  |>
            "a few days or more"
          )), 
          #convert remaining character vars to factors        
-         across(where(is.character), as.factor)) %>%
+         across(where(is.character), as.factor),
+         #convert remaining character vars to factors        
+         across(where(is.logical), as.factor)) %>%
   #remove bathrooms_text
   select(-bathrooms_text)
 

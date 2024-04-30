@@ -1,0 +1,123 @@
+# Regression ----
+# Setup preprocessing/recipes/feature engineering
+
+# Load package(s) ----
+library(tidyverse)
+library(tidymodels)
+library(here)
+library(bestNormalize)
+
+# handle common conflicts
+tidymodels_prefer()
+
+# load training data ----
+load(here("data-splitting/bnb_train.rda"))
+
+###############################################################################
+# Recipe 1: Baseline
+###############################################################################
+recipe_1 <-  recipe(price ~., data = bnb_train) %>%
+  step_novel(all_nominal_predictors()) %>%
+  update_role(id, new_role = "id") %>%
+  step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_nzv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors())
+
+# recipe_1 %>% 
+#   prep() %>%
+#   bake(new_data = NULL) %>%
+#   glimpse()
+
+###############################################################################
+#Recipe 2a: Parametric Unknown factors, median numerics
+###############################################################################
+##----2a---- 
+recipe_2a <-  recipe(price ~., data = bnb_train) %>%
+  step_zv(all_predictors()) %>%
+  step_novel(all_nominal_predictors()) %>%
+  update_role(id, new_role = "id") %>%
+  step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
+  step_ordinalscore(host_response_time) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_other(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_corr(all_numeric_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_YeoJohnson(longitude, latitude) %>%
+  step_interact(terms = ~ longitude*latitude) %>%
+  step_interact(~starts_with("bath_is"):bath_num) %>%
+  step_nzv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors())  %>%
+  step_pca(all_numeric_predictors(), num_comp = tune())
+
+##----end----
+# recipe_2a %>%
+#   prep() %>%
+#   bake(new_data = NULL) %>%
+#   View()
+
+
+
+
+###############################################################################
+# Recipe 2b: Tree-based Unknown factors, median numerics
+###############################################################################
+
+recipe_2b <-  recipe(price ~., data = bnb_train) %>%
+  step_zv(all_predictors()) %>%
+  step_novel(all_nominal_predictors()) %>%
+  update_role(id, new_role = "id") %>%
+  step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
+  step_ordinalscore(host_response_time) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_other(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_corr(all_numeric_predictors()) %>%
+  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
+  step_YeoJohnson(longitude, latitude) %>%
+  step_nzv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors())
+
+# recipe_2b %>%
+#   prep() %>%
+#   bake(new_data = NULL) %>%
+#   glimpse()
+
+
+###############################################################################
+#Recipe 2c: Non-Parametric (not tree based) Unknown factors, median numerics
+###############################################################################
+##----2c---- 
+recipe_2c <-  recipe(price ~., data = bnb_train) %>%
+  step_zv(all_predictors()) %>%
+  step_novel(all_nominal_predictors()) %>%
+  update_role(id, new_role = "id") %>%
+  step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
+  step_ordinalscore(host_response_time) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_other(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_corr(all_numeric_predictors()) %>%
+  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
+  step_YeoJohnson(longitude, latitude) %>%
+  step_nzv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors()) %>%
+  step_pca(all_numeric_predictors(), num_comp = tune())
+
+# recipe_2c %>%
+#   prep() %>%
+#   bake(new_data = NULL) %>%
+#   glimpse()
+
+##----end----
+save(recipe_1,
+     file = here("recipes/recipe_1.rda"))
+save(recipe_2a,
+     file = here("recipes/recipe_2a.rda"))
+save(recipe_2b,
+     file = here("recipes/recipe_2b.rda"))
+save(recipe_2c,
+     file = here("recipes/recipe_2c.rda"))

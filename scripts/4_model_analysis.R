@@ -1,4 +1,4 @@
-# Regressopm ----
+# Regression ----
 # Model selection/comparison & analysis
 
 # Load package(s) & set seed ----
@@ -14,9 +14,13 @@ tidymodels_prefer()
 # load models
 load(here("results/null_fit.rda"))
 
+load(here("results/en_2a.rda"))
+load(here("results/en_3a.rda"))
+
 load(here("results/svm_poly_2a.rda"))
 #load(here("results/svm_rbf_2a.rda"))
 load(here("results/log_2a.rda"))
+
 
 load(here("results/rf_2b.rda"))
 load(here("results/bt_2b.rda"))
@@ -42,7 +46,12 @@ runtime <- bind_rows(tictoc_null,
 
 #select best of both
 get_best <- function(tuned_model, name) {
-  show_best(tuned_model, metric = "roc_auc") %>%
+  show_best(tuned_model, metric = "mae", n=1) %>%
+    mutate(model = name) %>%
+    select(model, mean, std_err)
+}
+get_best_log <- function(tuned_model, name) {
+  show_best(tuned_model, metric = "mae", n = 1) %>%
     mutate(model = name) %>%
     slice_head(n = 1) %>%
     select(model, mean, std_err)
@@ -50,11 +59,15 @@ get_best <- function(tuned_model, name) {
 
 null <- get_best(null_fit, "null")
 
+en_2a <- get_best(tune_en_2a, "en-2a")
+en_3a <- get_best_log(tune_en_3a, "en-3a")
+
 svm_poly_2a <- get_best(tune_svm_poly_2a, "svm-poly-2a")
 
 #svm_rbf_2a <- get_best(tune_svm_rbf_2a, "svm-rbf-2a")
 
 log_2a <- get_best(tune_log_2a, "log-2a")
+
 
 
 rf_2b <- get_best(tune_rf_2b, "rf-2b")

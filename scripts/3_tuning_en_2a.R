@@ -1,5 +1,5 @@
 # Regression ----
-# Define and fit enistic model, recipe 2a ----
+# Define and fit elastic net model, recipe 2a ----
 
 # Load package(s) ----
 library(tidyverse)
@@ -55,15 +55,15 @@ tune_en_2a <- en_wflow %>%
     control = control_grid(save_workflow = TRUE),
     metrics = metric_set(mae)
   )
-toc(en = TRUE) # stop clock
+toc(log = TRUE) # stop clock
 
 # Extract runtime info
-time_en <- tic.en(format = FALSE)
+time_log <- tic.log(format = FALSE)
 
 tictoc_en_2a <- tibble(
-  model = time_en[[1]]$msg,
-  start_time = time_en[[1]]$tic,
-  end_time = time_en[[1]]$toc,
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
   runtime = end_time - start_time
 )
 

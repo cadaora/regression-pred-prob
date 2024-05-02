@@ -46,8 +46,12 @@ bnb_train <- bnb_train |>
          across(where(is.character), as.factor),
          #convert remaining character vars to factors        
          across(where(is.logical), as.factor)) %>%
-  #remove bathrooms_text
-  select(-bathrooms_text)
+  separate_wider_delim(host_location,
+                       delim = ",", names = c("city", "region"),
+                       too_few = "align_end") %>%
+  #remove bathrooms_text and city
+  select(-bathrooms_text, -city) %>%
+  mutate(region = factor(region))
 
 bnb_test <- bnb_test  |>
   #convert some characters to numeric
@@ -69,8 +73,12 @@ bnb_test <- bnb_test  |>
          across(where(is.character), as.factor),
          #convert remaining character vars to factors        
          across(where(is.logical), as.factor)) %>%
-  #remove bathrooms_text
-  select(-bathrooms_text)
+  separate_wider_delim(host_location,
+                       delim = ",", names = c("city", "region"),
+                       too_few = "align_end") %>%
+  #remove bathrooms_text and city
+  select(-bathrooms_text, -city) %>%
+  mutate(region = factor(region))
 
 
 ##----Data quality check ----

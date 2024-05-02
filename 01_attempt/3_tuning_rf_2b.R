@@ -56,7 +56,8 @@ tune_rf_2b <- rf_wflow %>%
   tune_grid(
     bnb_folds, 
     grid = rf_grid, 
-    control = control_grid(save_workflow = TRUE)
+    control = control_grid(save_workflow = TRUE),
+    metrics = metric_set(mae)
   )
 toc(log = TRUE)
 # Extract runtime info

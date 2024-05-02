@@ -1,0 +1,87 @@
+# Classification ----
+# mars tuning, recipe 2c ----
+
+# Load package(s) ----
+library(tidyverse)
+library(tidymodels)
+library(tictoc)
+library(here)
+library(doMC)
+# Handle conflicts
+tidymodels_prefer()
+
+# parallel processing ----
+num_cores <- parallel::detectCores(logical = TRUE)
+registerDoMC(cores = num_cores)
+
+# load resamples ----
+load(here("data-splitting/bnb_folds.rda"))
+
+# load preprocessing/recipe ----
+load(here("recipes/recipe_2c.rda"))
+
+# model specifications ----
+mars_spec <- mars(
+  num_terms = tune(),
+  prod_degree = tune(),
+) %>%
+  set_mode("classification") %>%
+  set_engine("earth")
+
+# define workflow ----
+mars_wflow <-
+  workflow() %>%
+  add_model(mars_spec) %>%
+  add_recipe(recipe_2c)
+
+# hyperparameter tuning values ----
+mars_params <- hardhat::extract_parameter_set_dials(mars_spec) %>%
+  update(
+    num_terms = num_terms(range = c(1L, 10L))
+  )
+
+rec_params <- hardhat::extract_parameter_set_dials(recipe_2c) %>%
+  update(
+    num_comp = num_comp(range = c(1L, 10L))
+  )
+
+all_params <- bind_rows(mars_params, rec_params)
+
+#build grid
+mars_grid <- grid_regular(all_params, levels = c(
+  "num_terms" = 10, 
+  "prod_degree" = 2, 
+  "num_comp" = 10))
+
+# tune/fit workflow/model ----
+tic.clearlog() # clear log
+tic("mars-2c") # start clock
+
+# tuning code in here
+
+tune_mars_2c <- mars_wflow %>%
+  tune_grid(
+    resamples = bnb_folds,
+    grid = mars_grid,
+    control = control_grid(save_workflow = TRUE),
+    metrics = metric_set(roc_auc)
+  )
+
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_mars_2c <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
+# write out results (fitted/trained workflows & runtime info) ----
+save(
+  tune_mars_2c,
+  tictoc_mars_2c,
+  file = here("results/mars_2c.rda")
+)

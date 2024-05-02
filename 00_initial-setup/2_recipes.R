@@ -14,9 +14,9 @@ tidymodels_prefer()
 load(here("data-splitting/bnb_train.rda"))
 
 ###############################################################################
-# Recipe 1: Baseline
+# Recipe Baseline 2: Baseline
 ###############################################################################
-recipe_1 <-  recipe(price ~., data = bnb_train) %>%
+recipe_2_base <-  recipe(price ~., data = bnb_train) %>%
   step_rm(log10_price) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
@@ -27,7 +27,26 @@ recipe_1 <-  recipe(price ~., data = bnb_train) %>%
   step_nzv(all_predictors()) %>%
   step_normalize(all_numeric_predictors())
 
-# recipe_1 %>% 
+# recipe_2_base %>% 
+#   prep() %>%
+#   bake(new_data = NULL) %>%
+#   glimpse()
+
+###############################################################################
+# Recipe Baseline3: Baseline
+###############################################################################
+recipe_3_base <-  recipe(log10_price ~., data = bnb_train) %>%
+  step_rm(price) %>%
+  step_novel(all_nominal_predictors()) %>%
+  update_role(id, new_role = "id") %>%
+  step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_nzv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors())
+
+# recipe_3_base %>% 
 #   prep() %>%
 #   bake(new_data = NULL) %>%
 #   glimpse()
@@ -201,8 +220,11 @@ recipe_3c <-  recipe(log10_price ~., data = bnb_train) %>%
 #   glimpse()
 
 ##----end----
-save(recipe_1,
-     file = here("recipes/recipe_1.rda"))
+save(recipe_2_base,
+     file = here("recipes/recipe_2_base.rda"))
+save(recipe_3_base,
+     file = here("recipes/recipe_3_base.rda"))
+
 save(recipe_2a,
      file = here("recipes/recipe_2a.rda"))
 save(recipe_2b,

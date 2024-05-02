@@ -12,22 +12,22 @@ tidymodels_prefer()
 ##----analysis----
 
 # load models
-load(here("results/null_fit.rda"))
+load(here("01_attempt/results/null_fit.rda"))
 
-load(here("results/en_2a.rda"))
-load(here("results/en_3a.rda"))
+load(here("01_attempt/results/en_2a.rda"))
+load(here("01_attempt/results/en_3a.rda"))
 
-load(here("results/svm_poly_2a.rda"))
-#load(here("results/svm_rbf_2a.rda"))
-load(here("results/log_2a.rda"))
+load(here("01_attempt/results/svm_poly_2a.rda"))
+#load(here("01_attempt/results/svm_rbf_2a.rda"))
+load(here("01_attempt/results/log_2a.rda"))
 
 
-load(here("results/rf_2b.rda"))
-load(here("results/bt_2b.rda"))
+load(here("01_attempt/results/rf_2b.rda"))
+load(here("01_attempt/results/bt_2b.rda"))
 
-load(here("results/nn_2c.rda"))
-load(here("results/knn_2c.rda"))
-load(here("results/mars_2c.rda"))
+load(here("01_attempt/results/nn_2c.rda"))
+load(here("01_attempt/results/knn_2c.rda"))
+load(here("01_attempt/results/mars_2c.rda"))
 
 
 #bind tictoc results

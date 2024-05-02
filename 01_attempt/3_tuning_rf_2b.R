@@ -1,4 +1,4 @@
-# Classification  ----
+# Regression  ----
 # Random forest model recipe 2b
 
 ## load packages ----
@@ -23,7 +23,7 @@ load(here("recipes/recipe_2b.rda"))
 # model specifications ----
 rf_spec <- 
   rand_forest(
-    mode = "classification",
+    mode = "regression",
     trees = 1000,
     min_n = tune(),
     mtry = tune()

@@ -12,14 +12,11 @@ tidymodels_prefer()
 ##----analysis----
 
 # load models
-load(here("01_attempt/results/null_fit.rda"))
-
+load(here("01_attempt/results/lm_2_base.rda"))
 load(here("01_attempt/results/en_2a.rda"))
-load(here("01_attempt/results/en_3a.rda"))
 
 load(here("01_attempt/results/svm_poly_2a.rda"))
 #load(here("01_attempt/results/svm_rbf_2a.rda"))
-load(here("01_attempt/results/log_2a.rda"))
 
 
 load(here("01_attempt/results/rf_2b.rda"))
@@ -33,7 +30,8 @@ load(here("01_attempt/results/mars_2c.rda"))
 #bind tictoc results
 
 
-runtime <- bind_rows(tictoc_null,
+runtime <- bind_rows(tictoc_lm_2_base,
+                     tictoc_en_2a,
                      tictoc_svm_poly_2a,
                      #tictoc_svm_rbf_2a,
                      tictoc_log_2a,
@@ -50,17 +48,10 @@ get_best <- function(tuned_model, name) {
     mutate(model = name) %>%
     select(model, mean, std_err)
 }
-get_best_log <- function(tuned_model, name) {
-  show_best(tuned_model, metric = "mae", n = 1) %>%
-    mutate(model = name) %>%
-    slice_head(n = 1) %>%
-    select(model, mean, std_err)
-}
 
-null <- get_best(null_fit, "null")
+lm_2_base <- get_best(lm_fit_2, "lm-2-base")
 
 en_2a <- get_best(tune_en_2a, "en-2a")
-en_3a <- get_best_log(tune_en_3a, "en-3a")
 
 svm_poly_2a <- get_best(tune_svm_poly_2a, "svm-poly-2a")
 

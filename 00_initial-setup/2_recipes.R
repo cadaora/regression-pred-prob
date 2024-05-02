@@ -61,11 +61,9 @@ recipe_2a <-  recipe(price ~., data = bnb_train) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
   step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
-  step_ordinalscore(host_response_time) %>%
   step_unknown(all_nominal_predictors()) %>%
   step_other(all_nominal_predictors()) %>%
   step_impute_median(all_numeric_predictors()) %>%
-  step_corr(all_numeric_predictors()) %>%
   step_dummy(all_nominal_predictors()) %>%
   step_YeoJohnson(longitude, latitude) %>%
   step_interact(terms = ~ longitude*latitude) %>%

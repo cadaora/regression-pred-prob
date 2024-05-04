@@ -1,4 +1,4 @@
-# Classification ----
+# regression ----
 # Define and fit svm radial model, recipe 2a ----
 
 # Load package(s) ----
@@ -26,7 +26,7 @@ svm_rbf_spec <-
     cost = tune(),
     rbf_sigma = tune()
   ) %>%
-  set_mode("classification") %>%
+  set_mode("regression") %>%
   set_engine("kernlab")
 
 # define workflows ----
@@ -39,7 +39,7 @@ svm_rbf_wflow <-
 svm_rbf_params <- hardhat::extract_parameter_set_dials(svm_rbf_spec)
 rec_params <- hardhat::extract_parameter_set_dials(recipe_2a) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(svm_rbf_params, rec_params)
@@ -49,16 +49,16 @@ tic("svm-rbf-2a") # start clock
 # tuning code in here
 
 svm_rbf_grid <- grid_regular(all_params, levels = c(
-  "cost" = 8, 
-  "rbf_sigma" = 11,
-  "num_comp" = 10))
+  "cost" = 4, 
+  "rbf_sigma" = 5,
+  "num_comp" = 4))
 
 tune_svm_rbf_2a <- svm_rbf_wflow %>%
   tune_grid(
     resamples = bnb_folds,
     grid = svm_rbf_grid,
     control = control_grid(save_workflow = TRUE),
-    metrics = metric_set(roc_auc)
+    metrics = metric_set(mae)
   )
 toc(log = TRUE) # stop clock
 
@@ -77,5 +77,5 @@ tictoc_svm_rbf_2a <- tibble(
 save(
   tune_svm_rbf_2a,
   tictoc_svm_rbf_2a,
-  file = here("results/svm_rbf_2a.rda")
+  file = here("01_attempt/results/svm_rbf_2a.rda")
 )

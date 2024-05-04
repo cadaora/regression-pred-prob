@@ -16,7 +16,7 @@ load(here("01_attempt/results/lm_2_base.rda"))
 load(here("01_attempt/results/en_2a.rda"))
 
 load(here("01_attempt/results/svm_poly_2a.rda"))
-#load(here("01_attempt/results/svm_rbf_2a.rda"))
+load(here("01_attempt/results/svm_rbf_2a.rda"))
 
 
 load(here("01_attempt/results/rf_2b.rda"))
@@ -33,7 +33,7 @@ load(here("01_attempt/results/mars_2c.rda"))
 runtime <- bind_rows(tictoc_lm_2_base,
                      tictoc_en_2a,
                      tictoc_svm_poly_2a,
-                     #tictoc_svm_rbf_2a,
+                     tictoc_svm_rbf_2a,
                      tictoc_log_2a,
                      tictoc_nn_2c,
                      tictoc_knn_2c,
@@ -55,9 +55,8 @@ en_2a <- get_best(tune_en_2a, "en-2a")
 
 svm_poly_2a <- get_best(tune_svm_poly_2a, "svm-poly-2a")
 
-#svm_rbf_2a <- get_best(tune_svm_rbf_2a, "svm-rbf-2a")
+svm_rbf_2a <- get_best(tune_svm_rbf_2a, "svm-rbf-2a")
 
-log_2a <- get_best(tune_log_2a, "log-2a")
 
 
 

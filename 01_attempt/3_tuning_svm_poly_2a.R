@@ -1,4 +1,4 @@
-# Classification ----
+# regression ----
 # Define and fit svm poly model, recipe 2a ----
 
 # Load package(s) ----
@@ -27,7 +27,7 @@ svm_poly_spec <-
     degree = tune(),
     scale_factor = tune()
   ) %>%
-  set_mode("classification") %>%
+  set_mode("regression") %>%
   set_engine("kernlab")
 
 
@@ -43,7 +43,7 @@ svm_poly_params <- hardhat::extract_parameter_set_dials(svm_poly_spec)
 
 rec_params <- hardhat::extract_parameter_set_dials(recipe_2a) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(svm_poly_params, rec_params)
@@ -53,17 +53,17 @@ tic("svm-poly-2a") # start clock
 # tuning code in here
 
 svm_poly_grid <- grid_regular(all_params, levels = c(
-  "cost" = 8, 
+  "cost" = 4, 
   "degree" = 3, 
-  "scale_factor" = 10,
-  "num_comp" = 10))
+  "scale_factor" = 5,
+  "num_comp" = 4))
 
 tune_svm_poly_2a <- svm_poly_wflow %>%
   tune_grid(
     resamples = bnb_folds,
     grid = svm_poly_grid,
     control = control_grid(save_workflow = TRUE),
-    metrics = metric_set(roc_auc)
+    metrics = metric_set(mae)
   )
 toc(log = TRUE) # stop clock
 
@@ -81,5 +81,5 @@ tictoc_svm_poly_2a <- tibble(
 save(
   tune_svm_poly_2a,
   tictoc_svm_poly_2a,
-  file = here("results/svm_poly_2a.rda")
+  file = here("01_attempt/results/svm_poly_2a.rda")
 )

@@ -1,4 +1,4 @@
-# Classification ----
+# regression ----
 # Knn recipe 2c
 
 ## load packages ----
@@ -22,7 +22,7 @@ load(here("data-splitting/bnb_folds.rda"))
 load(here("recipes/recipe_2c.rda"))
 # model specifications ----
 
-knn_spec <- nearest_neighbor(mode = "classification",
+knn_spec <- nearest_neighbor(mode = "regression",
                              neighbors = tune()) %>%
   set_engine("kknn")
 
@@ -41,13 +41,15 @@ knn_params <- hardhat::extract_parameter_set_dials(knn_spec)
 
 rec_params <- hardhat::extract_parameter_set_dials(recipe_2c) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(knn_params, rec_params)
 
 #build grid
-knn_grid <- grid_regular(all_params, levels = 10)
+knn_grid <- grid_regular(all_params, levels = c(
+  "neighbors" = 5,
+  "num_comp" = 4))
 
 tic.clearlog() # clear log
 tic("knn-2c") # start clock
@@ -60,7 +62,8 @@ tune_knn_2c <- knn_wflow %>%
   tune_grid(
     bnb_folds, 
     grid = knn_grid, 
-    control = control_grid(save_workflow = TRUE)
+    control = control_grid(save_workflow = TRUE),
+    metrics = metric_set(mae)
   )
 toc(log = TRUE)
 # Extract runtime info
@@ -77,5 +80,5 @@ tictoc_knn_2c <- tibble(
 save(
   tune_knn_2c,
   tictoc_knn_2c,
-  file = here("results/knn_2c.rda")
+  file = here("01_attempt/results/knn_2c.rda")
 )

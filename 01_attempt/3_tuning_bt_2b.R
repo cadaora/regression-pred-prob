@@ -25,7 +25,8 @@ load(here("recipes/recipe_2b.rda"))
 bt_spec <- boost_tree(mode = "regression",
                       min_n = tune(),
                       mtry = tune(),
-                      learn_rate = tune()) %>%
+                      learn_rate = tune(),
+                      trees = tune()) %>%
   set_engine("xgboost")
 
 
@@ -40,11 +41,13 @@ hardhat::extract_parameter_set_dials(bt_spec)
 
 # change hyperparameter ranges
 bt_params <- hardhat::extract_parameter_set_dials(bt_spec) %>%
-  update(mtry = mtry(c(1,14)))
+  update(mtry = mtry(c(1,14)),
+         learn_rate = learn_rate(c(-5,-0.2)),
+         trees = trees(c(500, 1000)))
 
 
 #build grid
-bt_grid <- grid_regular(bt_params, levels = 10)
+bt_grid <- grid_regular(bt_params, levels = 6)
 
 tic.clearlog() # clear log
 tic("bt-2b") # start clock

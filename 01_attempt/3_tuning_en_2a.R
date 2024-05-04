@@ -37,7 +37,7 @@ en_wflow <-
 en_params <- hardhat::extract_parameter_set_dials(en_spec)
 rec_params <- hardhat::extract_parameter_set_dials(recipe_2a) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(en_params, rec_params)
@@ -46,7 +46,11 @@ all_params <- bind_rows(en_params, rec_params)
 tic("en-2a") # start clock
 # tuning code in here
 
-en_grid <- grid_regular(all_params, levels = 10)
+en_grid <- grid_regular(all_params, levels = c(
+  "penalty" = 5,
+  "mixture" = 5,
+  "num_comp" = 4
+))
 
 tune_en_2a <- en_wflow %>%
   tune_grid(

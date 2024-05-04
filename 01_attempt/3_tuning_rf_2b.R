@@ -44,7 +44,7 @@ rf_params <- hardhat::extract_parameter_set_dials(rf_spec) %>%
   update(mtry = mtry(c(1, 14)))
 
 # build tuning grid
-rf_grid <- grid_regular(rf_params, levels = 10)
+rf_grid <- grid_regular(rf_params, levels = 5)
 
 
 # fit workflows/models ----
@@ -74,5 +74,5 @@ tictoc_rf_2b <- tibble(
 save(
   tune_rf_2b,
   tictoc_rf_2b,
-  file = here("results/rf_2b.rda")
+  file = here("01_attempt/results/rf_2b.rda")
 )

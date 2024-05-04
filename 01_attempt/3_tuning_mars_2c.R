@@ -1,4 +1,4 @@
-# Classification ----
+# regression ----
 # mars tuning, recipe 2c ----
 
 # Load package(s) ----
@@ -25,7 +25,7 @@ mars_spec <- mars(
   num_terms = tune(),
   prod_degree = tune(),
 ) %>%
-  set_mode("classification") %>%
+  set_mode("regression") %>%
   set_engine("earth")
 
 # define workflow ----
@@ -42,16 +42,16 @@ mars_params <- hardhat::extract_parameter_set_dials(mars_spec) %>%
 
 rec_params <- hardhat::extract_parameter_set_dials(recipe_2c) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(mars_params, rec_params)
 
 #build grid
 mars_grid <- grid_regular(all_params, levels = c(
-  "num_terms" = 10, 
+  "num_terms" = 5, 
   "prod_degree" = 2, 
-  "num_comp" = 10))
+  "num_comp" = 4))
 
 # tune/fit workflow/model ----
 tic.clearlog() # clear log
@@ -64,7 +64,7 @@ tune_mars_2c <- mars_wflow %>%
     resamples = bnb_folds,
     grid = mars_grid,
     control = control_grid(save_workflow = TRUE),
-    metrics = metric_set(roc_auc)
+    metrics = metric_set(mae)
   )
 
 toc(log = TRUE)
@@ -83,5 +83,5 @@ tictoc_mars_2c <- tibble(
 save(
   tune_mars_2c,
   tictoc_mars_2c,
-  file = here("results/mars_2c.rda")
+  file = here("01_attempt/results/mars_2c.rda")
 )

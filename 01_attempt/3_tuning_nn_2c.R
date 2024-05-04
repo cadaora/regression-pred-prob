@@ -1,4 +1,4 @@
-# Classification ----
+# regression ----
 # Single layer neural net tuning, recipe 2c ----
 
 # Load package(s) ----
@@ -22,7 +22,7 @@ load(here("recipes/recipe_2c.rda"))
 
 # model specifications ----
 nn_model <- mlp(
-  mode = "classification", # or regression
+  mode = "regression", # or regression
   hidden_units = tune(),
   penalty = tune(),
 ) %>%
@@ -39,13 +39,17 @@ nn_params <- hardhat::extract_parameter_set_dials(nn_model)
 
 rec_params <- hardhat::extract_parameter_set_dials(recipe_2c) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(nn_params, rec_params)
 
 #build grid
-nn_2c_grid <- grid_regular(all_params, levels = 10)
+nn_2c_grid <- grid_regular(all_params, levels = c(
+  "hidden_units" = 5,
+  "penalty" = 5,
+  "num_comp" = 4
+))
 
 # tune/fit workflow/model ----
 tic.clearlog() # clear log
@@ -58,7 +62,7 @@ tune_nn_2c <- nn_2c_wflow %>%
     resamples = bnb_folds,
     grid = nn_2c_grid,
     control = control_grid(save_workflow = TRUE),
-    metrics = metric_set(roc_auc)
+    metrics = metric_set(mae)
   )
 
 toc(log = TRUE)
@@ -77,5 +81,5 @@ tictoc_nn_2c <- tibble(
 save(
   tune_nn_2c,
   tictoc_nn_2c,
-  file = here("results/nn_2c.rda")
+  file = here("01_attempt/results/nn_2c.rda")
 )

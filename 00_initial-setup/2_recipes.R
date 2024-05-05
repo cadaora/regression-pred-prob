@@ -12,12 +12,12 @@ tidymodels_prefer()
 
 # load training data ----
 load(here("data-splitting/bnb_train.rda"))
+load(here("data-splitting/bnb_log_train.rda"))
 
 ###############################################################################
 # Recipe Baseline 2: Baseline
 ###############################################################################
 recipe_2_base <-  recipe(price ~., data = bnb_train) %>%
-  step_rm(log10_price) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
   step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
@@ -35,8 +35,7 @@ recipe_2_base <-  recipe(price ~., data = bnb_train) %>%
 ###############################################################################
 # Recipe Baseline3: Baseline
 ###############################################################################
-recipe_3_base <-  recipe(log10_price ~., data = bnb_train) %>%
-  step_rm(price) %>%
+recipe_3_base <-  recipe(log10_price ~., data = bnb_log_train) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
   step_date(all_date_predictors(), keep_original_cols = FALSE) %>%
@@ -56,7 +55,6 @@ recipe_3_base <-  recipe(log10_price ~., data = bnb_train) %>%
 ###############################################################################
 ##----2a---- 
 recipe_2a <-  recipe(price ~., data = bnb_train) %>%
-  step_rm(log10_price) %>%
   step_zv(all_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
@@ -86,7 +84,6 @@ recipe_2a <-  recipe(price ~., data = bnb_train) %>%
 ###############################################################################
 
 recipe_2b <-  recipe(price ~., data = bnb_train) %>%
-  step_rm(log10_price) %>%
   step_zv(all_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
@@ -110,7 +107,6 @@ recipe_2b <-  recipe(price ~., data = bnb_train) %>%
 ###############################################################################
 ##----2c---- 
 recipe_2c <-  recipe(price ~., data = bnb_train) %>%
-  step_rm(log10_price) %>%
   step_zv(all_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
@@ -135,8 +131,7 @@ recipe_2c <-  recipe(price ~., data = bnb_train) %>%
 #Recipe 3a: Parametric Unknown factors, median numerics log10_price
 ###############################################################################
 ##----3a---- 
-recipe_3a <-  recipe(log10_price ~., data = bnb_train) %>%
-  step_rm(price) %>%
+recipe_3a <-  recipe(log10_price ~., data = bnb_log_train) %>%
   step_zv(all_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
@@ -167,8 +162,7 @@ recipe_3a <-  recipe(log10_price ~., data = bnb_train) %>%
 # Recipe 3b: Tree-based Unknown factors, median numerics log10_price
 ###############################################################################
 
-recipe_3b <-  recipe(log10_price ~., data = bnb_train) %>%
-  step_rm(price) %>%
+recipe_3b <-  recipe(log10_price ~., data = bnb_log_train) %>%
   step_zv(all_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%
@@ -191,8 +185,7 @@ recipe_3b <-  recipe(log10_price ~., data = bnb_train) %>%
 #Recipe 3c: Non-Parametric (not tree based) Unknown factors, median numerics log10_price
 ###############################################################################
 ##----3c---- 
-recipe_3c <-  recipe(log10_price ~., data = bnb_train) %>%
-  step_rm(price) %>%
+recipe_3c <-  recipe(log10_price ~., data = bnb_log_train) %>%
   step_zv(all_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
   update_role(id, new_role = "id") %>%

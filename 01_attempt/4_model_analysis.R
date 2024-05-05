@@ -34,7 +34,6 @@ runtime <- bind_rows(tictoc_lm_2_base,
                      tictoc_en_2a,
                      tictoc_svm_poly_2a,
                      tictoc_svm_rbf_2a,
-                     tictoc_log_2a,
                      tictoc_nn_2c,
                      tictoc_knn_2c,
                      tictoc_mars_2c,
@@ -71,12 +70,12 @@ knn_2c <- get_best(tune_knn_2c, "knn-2c")
 mars_2c <- get_best(tune_mars_2c, "mars-2c")
 
 #combine best and runtime
-bind_rows(null,
+bind_rows(lm_2_base,
+          en_2a,
           svm_poly_2a,
-          # svm_rbf_2a,
+          svm_rbf_2a,
           rf_2b,
           bt_2b,
-          log_2a,
           nn_2c,
           knn_2c,
           mars_2c
@@ -85,9 +84,9 @@ bind_rows(null,
   knitr::kable()
 
 ##----autoplot----
-autoplot(tune_rf_2b, metric = "roc_auc")
-autoplot(tune_svm_rbf_2a, metric = "roc_auc")
-autoplot(tune_bt_2b, metric = "roc_auc")
-autoplot(tune_knn_2c, metric = "roc_auc")
-autoplot(tune_nn_2c, metric = "roc_auc")
-autoplot(tune_mars_2c, metric = "roc_auc")
+autoplot(tune_rf_2b, metric = "mae")
+autoplot(tune_svm_rbf_2a, metric = "mae")
+autoplot(tune_bt_2b, metric = "mae")
+autoplot(tune_knn_2c, metric = "mae")
+autoplot(tune_nn_2c, metric = "mae")
+autoplot(tune_mars_2c, metric = "mae")

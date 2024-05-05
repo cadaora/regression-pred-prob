@@ -101,11 +101,14 @@ ggplot(bnb_train, aes(log10(price))) +
 
 #remove outlier and add log10 price
 bnb_train <- bnb_train %>%
-  filter(price < 50000) %>%
-  mutate(log10_price = log10(price))
+  filter(price < 50000)
 
+bnb_log_train <- bnb_train %>%
+  mutate(log10_price = log10(price), .keep = "unused") 
+
+  
 #review scores missing significance
-bnb_train %>%
+bnb_log_train %>%
   mutate(missing_review = is.na(review_scores_cleanliness)) %>%
   ggplot(aes(log10_price)) + 
   geom_density() +
@@ -116,6 +119,9 @@ bnb_train %>%
 # resamples: v-fold
 bnb_folds <- bnb_train |>
   vfold_cv(v = 10, repeats = 5, strata = price)
+
+bnb_log_folds <- bnb_log_train |>
+  vfold_cv(v = 10, repeats = 5, strata = log10_price)
 
 # save datasets
 save(
@@ -133,5 +139,13 @@ save(
   file = here("data-splitting/bnb_folds.rda")
   )
 
-#notes step_ordinal for host_response_time, step_yeojohnson for lat and long, step_interact between bathroom vars
-#Maybe try recipes mutating property type into logical variables, try recipe with log
+# save log datasets
+save(
+  bnb_log_train,
+  file = here("data-splitting/bnb_log_train.rda")
+)
+
+save(
+  bnb_log_folds,
+  file = here("data-splitting/bnb_log_folds.rda")
+)

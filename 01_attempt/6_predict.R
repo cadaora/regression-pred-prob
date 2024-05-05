@@ -11,9 +11,10 @@ library(gmp)
 tidymodels_prefer()
 
 # load models
-load(here("results/rf_2b.rda"))
+load(here("01_attempt/results/bt_2b.rda"))
 load(here("results/bt_final.rda"))
-load(here("results/svm_rbf_final.rda"))
+
+load(here("01_attempt/results/en_2a.rda"))
 
 #load data
 load(here("data-splitting/bnb_train.rda"))
@@ -22,37 +23,41 @@ load(here("data-splitting/bnb_test.rda"))
 #finalize workflows
 rf_wflow <- tune_rf_2b %>%
   extract_workflow(tune_rf_2b) %>%
-  finalize_workflow(select_best(tune_rf_2b, metric = "roc_auc"))
+  finalize_workflow(select_best(tune_rf_2b, metric = "mae"))
+
+bt_wflow <- tune_bt_2b %>%
+  extract_workflow(tune_bt_2b) %>%
+  finalize_workflow(select_best(tune_bt_2b, metric = "mae"))
 
 bt_wflow <- tune_bt_final %>%
   extract_workflow(tune_bt_final) %>%
-  finalize_workflow(select_best(tune_bt_final, metric = "roc_auc"))
+  finalize_workflow(select_best(tune_bt_final, metric = "mae"))
 
 knn_wflow <- tune_knn_2b %>%
   extract_workflow(tune_knn_2b) %>%
-  finalize_workflow(select_best(tune_knn_2b, metric = "roc_auc"))
+  finalize_workflow(select_best(tune_knn_2b, metric = "mae"))
 
 svm_rbf_wflow <- tune_svm_rbf_final %>%
   extract_workflow(tune_svm_rbf_final) %>%
-  finalize_workflow(select_best(tune_svm_rbf_final, metric = "roc_auc"))
+  finalize_workflow(select_best(tune_svm_rbf_final, metric = "mae"))
 
-svm_poly_wflow <- tune_svm_poly_2a %>%
-  extract_workflow(tune_svm_poly_2a) %>%
-  finalize_workflow(select_best(tune_svm_poly_2a, metric = "roc_auc"))
+en_wflow <- tune_en_2a %>%
+  extract_workflow(tune_en_2a) %>%
+  finalize_workflow(select_best(tune_en_2a, metric = "mae"))
 # fit models
 set.seed(1323)
 rf_fit <- fit(rf_wflow, bnb_train)
 bt_fit <- fit(bt_wflow, bnb_train)
 knn_fit <- fit(knn_wflow, bnb_train)
 svm_rbf_fit <- fit(svm_rbf_wflow, bnb_train)
-svm_poly_fit <- fit(svm_poly_wflow, bnb_train)
+en_fit <- fit(en_wflow, bnb_train)
 #preds
 get_preds <- function(fit) {
   bnb_test %>%
     bind_cols(predict(fit, 
                       bnb_test)) %>%
-    select(id, .pred_class) %>%
-    mutate(predicted = as.numeric(.pred_class) - 1,
+    select(id, .pred) %>%
+    mutate(predicted = as.numeric(.pred) - 1,
            .keep = "unused")
 }
 
@@ -62,10 +67,11 @@ pred_rf <- get_preds(rf_fit)
 pred_bt <- get_preds(bt_fit)
 pred_knn <- get_preds(knn_fit)
 pred_svm_rbf <- get_preds(svm_rbf_fit)
-pred_svm_poly <- get_preds(svm_poly_fit)
+pred_en <- get_preds(en_fit)
+
 #save results
 write.csv(pred_rf, here("results/pred_rf.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_bt, here("results/pred_bt.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_knn, here("results/pred_knn.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_svm_rbf, here("results/pred_svm_rbf.csv"), row.names = FALSE, quote = FALSE)
-write.csv(pred_svm_poly, here("results/pred_svm_poly.csv"), row.names = FALSE, quote = FALSE)
+write.csv(pred_en, here("submissions/pred_en.csv"), row.names = FALSE, quote = FALSE)

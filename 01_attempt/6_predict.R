@@ -71,7 +71,7 @@ pred_en <- get_preds(en_fit)
 
 #save results
 write.csv(pred_rf, here("results/pred_rf.csv"), row.names = FALSE, quote = FALSE)
-write.csv(pred_bt, here("results/pred_bt.csv"), row.names = FALSE, quote = FALSE)
+write.csv(pred_bt, here("submissions/pred_bt_2b.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_knn, here("results/pred_knn.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_svm_rbf, here("results/pred_svm_rbf.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_en, here("submissions/pred_en.csv"), row.names = FALSE, quote = FALSE)

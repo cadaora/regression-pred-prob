@@ -56,7 +56,7 @@ tic.clearlog() # clear log
 tic("nn-2c") # start clock
 
 # tuning code in here
-
+set.seed(1234)
 tune_nn_2c <- nn_2c_wflow %>%
   tune_grid(
     resamples = bnb_folds,

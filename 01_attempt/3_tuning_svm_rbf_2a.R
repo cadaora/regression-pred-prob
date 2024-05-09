@@ -52,7 +52,7 @@ svm_rbf_grid <- grid_regular(all_params, levels = c(
   "cost" = 4, 
   "rbf_sigma" = 5,
   "num_comp" = 4))
-
+set.seed(1234)
 tune_svm_rbf_2a <- svm_rbf_wflow %>%
   tune_grid(
     resamples = bnb_folds,

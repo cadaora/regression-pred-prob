@@ -58,7 +58,7 @@ tic.clearlog() # clear log
 tic("mars-2c") # start clock
 
 # tuning code in here
-
+set.seed(1234)
 tune_mars_2c <- mars_wflow %>%
   tune_grid(
     resamples = bnb_folds,

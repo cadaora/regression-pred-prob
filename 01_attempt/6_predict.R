@@ -12,7 +12,7 @@ tidymodels_prefer()
 
 # load models
 load(here("01_attempt/results/bt_2b.rda"))
-load(here("results/bt_final.rda"))
+load(here("01_attempt/results/bt_final.rda"))
 
 load(here("01_attempt/results/en_2a.rda"))
 

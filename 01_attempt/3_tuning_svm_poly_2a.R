@@ -57,7 +57,7 @@ svm_poly_grid <- grid_regular(all_params, levels = c(
   "degree" = 3, 
   "scale_factor" = 5,
   "num_comp" = 4))
-
+set.seed(1234)
 tune_svm_poly_2a <- svm_poly_wflow %>%
   tune_grid(
     resamples = bnb_folds,

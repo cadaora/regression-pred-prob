@@ -117,6 +117,7 @@ bnb_log_train %>%
 # Initial split & resamples ----
 
 # resamples: v-fold
+set.seed(1234)
 bnb_folds <- bnb_train |>
   vfold_cv(v = 10, repeats = 5, strata = price)
 

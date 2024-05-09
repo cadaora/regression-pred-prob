@@ -35,7 +35,7 @@ lm_wflow <-
 # fit workflow/model ----
 tic("lm-2-base") # start clock
 # tuning code in here
-
+set.seed(1234)
 lm_fit_2 <- lm_wflow %>%
   fit_resamples(
     resamples = bnb_folds,

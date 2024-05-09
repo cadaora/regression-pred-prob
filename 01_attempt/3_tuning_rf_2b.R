@@ -50,7 +50,7 @@ rf_grid <- grid_regular(rf_params, levels = 5)
 # fit workflows/models ----
 tic.clearlog() # clear log
 tic("rf-2b") # start clock
-
+set.seed(1234)
 #fit tuned
 tune_rf_2b <- rf_wflow %>% 
   tune_grid(

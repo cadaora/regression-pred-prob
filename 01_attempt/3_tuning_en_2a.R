@@ -51,7 +51,7 @@ en_grid <- grid_regular(all_params, levels = c(
   "mixture" = 5,
   "num_comp" = 4
 ))
-
+set.seed(1234)
 tune_en_2a <- en_wflow %>%
   tune_grid(
     resamples = bnb_folds,

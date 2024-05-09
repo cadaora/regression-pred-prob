@@ -66,7 +66,8 @@ tune_bt_final <- bt_wflow %>%
   tune_grid(
     bnb_folds, 
     grid = bt_grid, 
-    control = control_grid(save_workflow = TRUE)
+    control = control_grid(save_workflow = TRUE),
+    metrics = metric_set(mae)
   )
 toc(log = TRUE)
 # Extract runtime info
@@ -83,5 +84,5 @@ tictoc_bt_final <- tibble(
 save(
   tune_bt_final,
   tictoc_bt_final,
-  file = here("-1_attempt/results/bt_final.rda")
+  file = here("01_attempt/results/bt_final.rda")
 )

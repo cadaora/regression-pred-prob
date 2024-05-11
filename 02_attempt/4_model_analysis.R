@@ -12,33 +12,33 @@ tidymodels_prefer()
 ##----analysis----
 
 # load models
-load(here("01_attempt/results/lm_2_base.rda"))
-load(here("01_attempt/results/en_2a.rda"))
+load(here("02_attempt/results/lm_3_base.rda"))
+load(here("02_attempt/results/en_3a.rda"))
 
-load(here("01_attempt/results/svm_poly_2a.rda"))
-load(here("01_attempt/results/svm_rbf_2a.rda"))
+load(here("02_attempt/results/svm_poly_3a.rda"))
+load(here("02_attempt/results/svm_rbf_3a.rda"))
 
 
-load(here("01_attempt/results/rf_2b.rda"))
-load(here("01_attempt/results/bt_2b.rda"))
+load(here("02_attempt/results/rf_3b.rda"))
+load(here("02_attempt/results/bt_3b.rda"))
 
-load(here("01_attempt/results/nn_2c.rda"))
-load(here("01_attempt/results/knn_2c.rda"))
-load(here("01_attempt/results/mars_2c.rda"))
+load(here("02_attempt/results/nn_3c.rda"))
+load(here("02_attempt/results/knn_3c.rda"))
+load(here("02_attempt/results/mars_3c.rda"))
 
 
 #bind tictoc results
 
 
 runtime <- bind_rows(tictoc_lm_2_base,
-                     tictoc_en_2a,
-                     tictoc_svm_poly_2a,
-                     tictoc_svm_rbf_2a,
-                     tictoc_nn_2c,
-                     tictoc_knn_2c,
-                     tictoc_mars_2c,
-                     tictoc_rf_2b,
-                     tictoc_bt_2b) %>%
+                     tictoc_en_3a,
+                     tictoc_svm_poly_3a,
+                     tictoc_svm_rbf_3a,
+                     tictoc_nn_3c,
+                     tictoc_knn_3c,
+                     tictoc_mars_3c,
+                     tictoc_rf_3b,
+                     tictoc_bt_3b) %>%
   select(model, runtime)
 
 #select best of both
@@ -50,43 +50,43 @@ get_best <- function(tuned_model, name) {
 
 lm_2_base <- get_best(lm_fit_2, "lm-2-base")
 
-en_2a <- get_best(tune_en_2a, "en-2a")
+en_3a <- get_best(tune_en_3a, "en-3a")
 
-svm_poly_2a <- get_best(tune_svm_poly_2a, "svm-poly-2a")
+svm_poly_3a <- get_best(tune_svm_poly_3a, "svm-poly-3a")
 
-svm_rbf_2a <- get_best(tune_svm_rbf_2a, "svm-rbf-2a")
-
-
+svm_rbf_3a <- get_best(tune_svm_rbf_3a, "svm-rbf-3a")
 
 
-rf_2b <- get_best(tune_rf_2b, "rf-2b")
 
-bt_2b <- get_best(tune_bt_2b, "bt-2b")
 
-nn_2c <- get_best(tune_nn_2c, "nn-2c")
+rf_3b <- get_best(tune_rf_3b, "rf-3b")
 
-knn_2c <- get_best(tune_knn_2c, "knn-2c")
+bt_3b <- get_best(tune_bt_3b, "bt-3b")
 
-mars_2c <- get_best(tune_mars_2c, "mars-2c")
+nn_3c <- get_best(tune_nn_3c, "nn-3c")
+
+knn_3c <- get_best(tune_knn_3c, "knn-3c")
+
+mars_3c <- get_best(tune_mars_3c, "mars-3c")
 
 #combine best and runtime
 bind_rows(lm_2_base,
-          en_2a,
-          svm_poly_2a,
-          svm_rbf_2a,
-          rf_2b,
-          bt_2b,
-          nn_2c,
-          knn_2c,
-          mars_2c
+          en_3a,
+          svm_poly_3a,
+          svm_rbf_3a,
+          rf_3b,
+          bt_3b,
+          nn_3c,
+          knn_3c,
+          mars_3c
 ) %>%
   left_join(runtime) %>%
   knitr::kable()
 
 ##----autoplot----
-autoplot(tune_rf_2b, metric = "mae")
-autoplot(tune_svm_rbf_2a, metric = "mae")
-autoplot(tune_bt_2b, metric = "mae")
-autoplot(tune_knn_2c, metric = "mae")
-autoplot(tune_nn_2c, metric = "mae")
-autoplot(tune_mars_2c, metric = "mae")
+autoplot(tune_rf_3b, metric = "mae")
+autoplot(tune_svm_rbf_3a, metric = "mae")
+autoplot(tune_bt_3b, metric = "mae")
+autoplot(tune_knn_3c, metric = "mae")
+autoplot(tune_nn_3c, metric = "mae")
+autoplot(tune_mars_3c, metric = "mae")

@@ -29,7 +29,7 @@ bt_wflow <- tune_bt_2b %>%
   extract_workflow(tune_bt_2b) %>%
   finalize_workflow(select_best(tune_bt_2b, metric = "mae"))
 
-bt_wflow <- tune_bt_final %>%
+bt_final_wflow <- tune_bt_final %>%
   extract_workflow(tune_bt_final) %>%
   finalize_workflow(select_best(tune_bt_final, metric = "mae"))
 
@@ -48,6 +48,7 @@ en_wflow <- tune_en_2a %>%
 set.seed(1323)
 rf_fit <- fit(rf_wflow, bnb_train)
 bt_fit <- fit(bt_wflow, bnb_train)
+bt_final_fit <- fit(bt_final_wflow, bnb_train)
 knn_fit <- fit(knn_wflow, bnb_train)
 svm_rbf_fit <- fit(svm_rbf_wflow, bnb_train)
 en_fit <- fit(en_wflow, bnb_train)
@@ -65,6 +66,7 @@ get_preds <- function(fit) {
 
 pred_rf <- get_preds(rf_fit)
 pred_bt <- get_preds(bt_fit)
+pred_bt_final <- get_preds(bt_final_fit)
 pred_knn <- get_preds(knn_fit)
 pred_svm_rbf <- get_preds(svm_rbf_fit)
 pred_en <- get_preds(en_fit)
@@ -72,6 +74,7 @@ pred_en <- get_preds(en_fit)
 #save results
 write.csv(pred_rf, here("results/pred_rf.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_bt, here("submissions/pred_bt_2b.csv"), row.names = FALSE, quote = FALSE)
+write.csv(pred_bt_final, here("submissions/pred_bt_2b_final.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_knn, here("results/pred_knn.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_svm_rbf, here("results/pred_svm_rbf.csv"), row.names = FALSE, quote = FALSE)
 write.csv(pred_en, here("submissions/pred_en.csv"), row.names = FALSE, quote = FALSE)

@@ -15,7 +15,7 @@ num_cores <- parallel::detectCores(logical = TRUE)
 registerDoMC(cores = num_cores)
 
 # load resamples ----
-load(here("data-splitting/bnb_folds.rda"))
+load(here("data-splitting/bnb_log_folds.rda"))
 
 # load preprocessing/recipe ----
 load(here("recipes/recipe_3a.rda"))
@@ -35,10 +35,9 @@ en_wflow <-
 
 # hyperparameter tuning values ----
 en_params <- hardhat::extract_parameter_set_dials(en_spec)
-  
 rec_params <- hardhat::extract_parameter_set_dials(recipe_3a) %>%
   update(
-    num_comp = num_comp(range = c(1L, 10L))
+    num_comp = num_comp(range = c(4L, 10L))
   )
 
 all_params <- bind_rows(en_params, rec_params)
@@ -47,11 +46,15 @@ all_params <- bind_rows(en_params, rec_params)
 tic("en-3a") # start clock
 # tuning code in here
 
-en_grid <- grid_regular(all_params, levels = 10)
-
+en_grid <- grid_regular(all_params, levels = c(
+  "penalty" = 5,
+  "mixture" = 5,
+  "num_comp" = 4
+))
+set.seed(1234)
 tune_en_3a <- en_wflow %>%
   tune_grid(
-    resamples = bnb_folds,
+    resamples = bnb_log_folds,
     grid = en_grid,
     control = control_grid(save_workflow = TRUE),
     metrics = metric_set(mae)
@@ -73,5 +76,5 @@ tictoc_en_3a <- tibble(
 save(
   tune_en_3a,
   tictoc_en_3a,
-  file = here("results/en_3a.rda")
+  file = here("02_attempt/results/en_3a.rda")
 )

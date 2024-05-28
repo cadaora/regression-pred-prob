@@ -3251,11 +3251,11 @@ Figure 2: Log10 Price Target Variable Distribution
 </div>
 </div>
 <p>When exploring the target variable in the training set, I found there was one extreme outlier with a price of $99,998. I removed this outlier and explored the possibility of transforming the price using log10. As seen in <a href="#fig-price-log" class="quarto-xref">Figure 2</a>, the transformed distribution closer resembles a normal distribution. I repeated the tuning process twice for each model with either an untransformed or transformed price as the target variable.</p>
-<p>The data was resampled using v cross validation with 10 folds and 5 repeats. I used 3 different recipes in addition to the simple null recipe: parametric(log, svm poly, svm rbf), non-parametric tree-based (rf, bt), and non-tree non-parametric (knn, nn, mars). The only difference between recipes for the parametric and non-parametric models was one-hot encoding. All non-tree models used step_corr() and step_pca() to manage correlation.</p>
+<p>The data was resampled using v cross validation with 10 folds and 5 repeats. I used 3 different recipes in addition to the simple linear regression recipe: parametric(en, svm poly, svm rbf), non-parametric tree-based (rf, bt), and non-tree non-parametric (knn, nn, mars). The only difference between recipes for the parametric and non-parametric models was one-hot encoding. All non-tree models used step_corr() and step_pca() to manage correlation.</p>
 </section>
 <section id="attempt-1" class="level2">
 <h2 class="anchored" data-anchor-id="attempt-1">Attempt 1</h2>
-<p>The first attempt used price as the target variable. I trained 8 initial models: null, logistic, random forest, boosted tree, single-layer neural network, polynomial SVM, radial basis function (rbf) SVM, and K nearest neighbors.</p>
+<p>The first attempt used price as the target variable. I trained 8 initial models: linear regression, elastic net, random forest, boosted tree, single-layer neural network, polynomial SVM, radial basis function (rbf) SVM, and K nearest neighbors.</p>
 <div class="cell">
 <div id="tbl-01-results" class="cell quarto-float anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -3587,7 +3587,7 @@ Table 4: Attempt 02 (Log10 Price) Models MAE Results
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>I found that tree-based models worked best. I think the alterations I made to the bathroom and host_location variables likely contributed to the models’ success. For next steps, I could explore the importance of the variables I altered using random forest variable selection. I could also potentially explore the utility of step_corr() and step_pca() by using different recipes.</p>
+<p>I found that tree-based models worked best. I also found that the log10 transformation of the price improved model performance. I think the alterations I made to the bathroom and host_location variables likely contributed to the models’ success. For next steps, I could explore the importance of the variables I altered using random forest variable selection. I could also potentially explore the utility of step_corr() and step_pca() by using different recipes.</p>
 </section>
 
 </main>

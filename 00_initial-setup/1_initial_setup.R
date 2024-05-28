@@ -83,7 +83,7 @@ bnb_test <- bnb_test  |>
 
 ##----Data quality check ----
 
-##---- missingness----
+##----tbl-miss----
 naniar::miss_var_summary(bnb_train) %>%
   filter(pct_miss>0) %>%
   knitr::kable()
@@ -93,13 +93,14 @@ skimr::skim_without_charts(bnb_train)
 
 
 
-##---- check target variable----
+##----fig-price----
 ggplot(bnb_train, aes(price)) +
   geom_density()
+##----fig-price-log----
 ggplot(bnb_train, aes(log10(price))) +
   geom_density()
 
-#remove outlier and add log10 price
+##----remove outlier and add log10 price----
 bnb_train <- bnb_train %>%
   filter(price < 50000)
 

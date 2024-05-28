@@ -9,7 +9,7 @@ library(here)
 # Handle conflicts
 tidymodels_prefer()
 
-##----analysis----
+##----tbl-01-results----
 
 # load models
 load(here("01_attempt/results/lm_2_base.rda"))
@@ -81,12 +81,16 @@ bind_rows(lm_2_base,
           mars_2c
 ) %>%
   left_join(runtime) %>%
-  knitr::kable()
+  knitr::kable(digits = 2)
+
+##----tbl-bt-best----
+show_best(tune_bt_2b, metric = "mae", n = 10) %>%
+  knitr::kable(digits = 2)
 
 ##----autoplot----
 autoplot(tune_rf_2b, metric = "mae")
 autoplot(tune_svm_rbf_2a, metric = "mae")
-autoplot(tune_bt_2b, metric = "mae")
+
 autoplot(tune_knn_2c, metric = "mae")
 autoplot(tune_nn_2c, metric = "mae")
 autoplot(tune_mars_2c, metric = "mae")

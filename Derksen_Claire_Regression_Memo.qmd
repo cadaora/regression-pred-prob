@@ -1,0 +1,122 @@
+---
+title: "AirBNB Price Regression"
+subtitle: "Data Science 3 with R (STAT 301-3)"
+author: "Claire Derksen"
+date: today
+
+format:
+  html:
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    embed-resources: true
+    code-fold: false
+    link-external-newwindow: true
+    
+execute:
+  warning: false
+---
+
+```{r}
+#| echo: false
+library(knitr)
+library(tidymodels)
+library(tidyverse)
+library(here)
+
+# load training ----
+load(here("data-splitting/bnb_train.rda"))
+
+```
+::: {.callout-tip icon=false}
+
+
+
+## Github Repo Link
+
+[https://github.com/stat301-3-2024-spring/regression-pred-prob-cadaora](https://github.com/stat301-3-2024-spring/regression-pred-prob-cadaora)
+
+:::
+
+## Introduction
+
+The goal of these models is to predict whether price of an AirBNB listing given other variables. The model performance will be measured by Mean Absolute Error (MAE). I approached this by training various model types (both parametric and non-parametric) and choosing the best model.
+
+## Initial Setup
+
+I began with examining and augmenting the training data. I created a new variable from host_location that just included region and converted bathrooms into 1 numeric and 2 logical variables describing number of bathrooms, whether it was private, and whether it was shared. There is a considerable amount of missing data. Many of the variables have a percent missingness close to our threshold of imputation (>20%). 
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('00_initial-setup/1_initial_setup.R'))
+```
+
+```{r}
+#| echo: false
+#| label: tbl-miss
+#| tbl-cap: Missingness
+
+```
+
+I decided to still impute the data. I didn't want to risk eliminating information, especially since we are starting with only 54 variables so removing 11 of them would likely negatively affect performance. When skimming the data I noticed some of the factors had many levels. Because of this, I decided to use step_other() to deal with uncommon levels.
+
+```{r}
+#| echo: false
+#| label: fig-price
+#| fig-cap: Price Target Variable Distribution
+```
+
+```{r}
+#| echo: false
+#| label: fig-price-log
+#| fig-cap: Log10 Price Target Variable Distribution
+```
+
+When exploring the target variable in the training set, I found there was one extreme outlier with a price of $99,998. I removed this outlier and explored the possibility of transforming the price using log10. As seen in @fig-price-log, the transformed distribution closer resembles a normal distribution. I repeated the tuning process twice for each model with either an untransformed or transformed price as the target variable. 
+
+The data was resampled using v cross validation with 10 folds and 5 repeats. I used 3 different recipes in addition to the simple null recipe: parametric(log, svm poly, svm rbf), non-parametric tree-based (rf, bt), and non-tree non-parametric (knn, nn, mars). The only difference between recipes for the parametric and non-parametric models was one-hot encoding. All non-tree models used step_corr() and step_pca() to manage correlation.
+
+
+## Attempt 1
+
+The first attempt used price as the target variable. I trained 8 initial models: null, logistic, random forest, boosted tree, single-layer neural network, polynomial SVM, radial basis function (rbf) SVM, and K nearest neighbors. 
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('01_attempt/4_model_analysis.R'))
+```
+
+```{r}
+#| echo: false
+#| label: tbl-01-results
+#| tbl-cap: Attempt 01 (Untransformed Price) Models MAE Results
+```
+
+
+Both tree-based models performed well but boosted tree performed significantly better than random forest. The svm poly model performed better than svm rbf model, although not by a significant amount. I decided to move forward with just boosted tree to attempt further tuning. 
+
+```{r}
+#| echo: false
+#| label: tbl-bt-best
+#| tbl-cap: Parameters of Boosted Tree Top 10 Models
+```
+
+I repeated the tuning using ranges of 10-15 for mtry, 800-1200 for trees, 1-2 for min_n, and 0.017-0.089 for learn_rate. I used the resulting final model as well as the original model to predict results using the test set. The original model had a MAE of 49.3 and the final model had a MAE of 71.6. Most likely the further tuning lead to overfitting causing the model to perform worse on the test set. I decided to avoid further tuning in the second attempt.
+
+## Attempt 02
+
+I used the same models as attempt 01 with a log10 transformed price.
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('02_attempt/4_model_analysis.R'))
+```
+
+```{r}
+#| echo: false
+#| label: tbl-02-results
+#| tbl-cap: Attempt 02 (Log10 Price) Models MAE Results
+```
+
+The results were similar to attempt 01. Both tree models performed significantly better than other models and the two svm models performed about the same. I again moved forward with boosted tree but also chose svm poly to include a parametric model. There was no reason I chose svm poly over svm rbf since both performed similarly. After predicting using the test set, boosted tree and svm poly had MAEs of 42.8 and 61.7 respectively. I selected these two models as my final models. I chose boosted tree since it performed the best and svm poly as a parametric alternative.
+
+## Conclusion
+
+I found that tree-based models worked best. I think the alterations I made to the bathroom and host_location variables likely contributed to the models' success. For next steps, I could explore the importance of the variables I altered using random forest variable selection. I could also potentially explore the utility of step_corr() and step_pca() by using different recipes.

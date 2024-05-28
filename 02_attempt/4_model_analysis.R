@@ -9,7 +9,7 @@ library(here)
 # Handle conflicts
 tidymodels_prefer()
 
-##----analysis----
+##----tbl-02-results----
 
 # load models
 load(here("02_attempt/results/lm_3_base.rda"))
@@ -30,7 +30,7 @@ load(here("02_attempt/results/mars_3c.rda"))
 #bind tictoc results
 
 
-runtime <- bind_rows(tictoc_lm_2_base,
+runtime <- bind_rows(tictoc_lm_3_base,
                      tictoc_en_3a,
                      tictoc_svm_poly_3a,
                      tictoc_svm_rbf_3a,
@@ -48,7 +48,7 @@ get_best <- function(tuned_model, name) {
     select(model, mean, std_err)
 }
 
-lm_2_base <- get_best(lm_fit_2, "lm-2-base")
+lm_3_base <- get_best(lm_fit_3, "lm-3-base")
 
 en_3a <- get_best(tune_en_3a, "en-3a")
 
@@ -70,7 +70,7 @@ knn_3c <- get_best(tune_knn_3c, "knn-3c")
 mars_3c <- get_best(tune_mars_3c, "mars-3c")
 
 #combine best and runtime
-bind_rows(lm_2_base,
+bind_rows(lm_3_base,
           en_3a,
           svm_poly_3a,
           svm_rbf_3a,
@@ -81,7 +81,7 @@ bind_rows(lm_2_base,
           mars_3c
 ) %>%
   left_join(runtime) %>%
-  knitr::kable()
+  knitr::kable(digits = 4)
 
 ##----autoplot----
 autoplot(tune_rf_3b, metric = "mae")
